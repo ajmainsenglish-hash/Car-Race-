@@ -19,6 +19,12 @@ const brakeBtn = document.getElementById("brakeBtn");
 const gasBtn = document.getElementById("gasBtn");
 const swatches = document.querySelectorAll(".color-swatch");
 
+// Supported car color palette
+const CAR_COLORS = [
+  "#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6",
+  "#ec4899", "#06b6d4", "#f97316", "#84cc16"
+];
+
 let width = 0;
 let height = 0;
 function resize() {
@@ -33,7 +39,7 @@ const terrain = new Terrain(42);
 const car = new CarPhysics(terrain);
 const network = new NetworkManager();
 
-let selectedColor = "#ef4444";
+let selectedColor = CAR_COLORS[0];
 let playerName = "Racer";
 let running = false;
 let cameraX = 0;
@@ -47,7 +53,7 @@ swatches.forEach((btn) => {
   btn.addEventListener("click", () => {
     swatches.forEach((s) => s.classList.remove("active"));
     btn.classList.add("active");
-    selectedColor = btn.dataset.color;
+    selectedColor = btn.dataset.color || CAR_COLORS[0];
   });
 });
 
@@ -172,7 +178,7 @@ function drawPickups() {
     if (running && dx * dx + dy * dy < 42 * 42) {
       collectedPickups.add(item.id);
       if (item.type === "coin") car.coins += 5;
-      if (item.type === "fuel") car.fuel = Math.min(100, car.fuel + 35);
+      if (item.type === "fuel") car.fuel = Math.min(100, car.fuel + 55); // Increased fuel refill
       continue;
     }
 
@@ -198,59 +204,177 @@ function drawWheel(x, y, radius, rotation) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotation);
+
+  // Tire tread
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
-  ctx.fillStyle = "#1e293b";
+  ctx.fillStyle = "#0f172a";
   ctx.fill();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "#64748b";
+  ctx.strokeStyle = "#334155";
   ctx.stroke();
 
-  // Spokes
-  ctx.strokeStyle = "#e2e8f0";
-  ctx.lineWidth = 2;
+  // Inner alloy rim
   ctx.beginPath();
-  ctx.moveTo(-radius + 4, 0);
-  ctx.lineTo(radius - 4, 0);
-  ctx.moveTo(0, -radius + 4);
-  ctx.lineTo(0, radius - 4);
+  ctx.arc(0, 0, radius * 0.58, 0, Math.PI * 2);
+  ctx.fillStyle = "#94a3b8";
+  ctx.fill();
+
+  // Spokes
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 2.2;
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * -(radius * 0.55), Math.sin(a) * -(radius * 0.55));
+    ctx.lineTo(Math.cos(a) * (radius * 0.55), Math.sin(a) * (radius * 0.55));
+    ctx.stroke();
+  }
+
+  // Center hubcap
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+  ctx.fillStyle = "#0f172a";
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFreeForTalkLogo(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Logo badge background
+  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-24, -7, 48, 14, 4);
+  ctx.fill();
   ctx.stroke();
+
+  // Mini speech bubble icon
+  ctx.fillStyle = "#0ea5e9";
+  ctx.beginPath();
+  ctx.arc(-18, -0.5, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-20, 2.5);
+  ctx.lineTo(-21, 5);
+  ctx.lineTo(-17, 3);
+  ctx.closePath();
+  ctx.fill();
+
+  // Brand text
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 6.5px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText("FreeForTalk", -12, 0.5);
+
   ctx.restore();
 }
 
 function drawCar(state, isGhost = false) {
   const sx = state.x - cameraX;
   const sy = state.y;
+  const bodyColor = state.color || "#ef4444";
 
   ctx.save();
   if (isGhost) ctx.globalAlpha = 0.65;
   ctx.translate(sx, sy);
   ctx.rotate(state.angle);
 
-  // Chassis
-  ctx.fillStyle = state.color || "#ef4444";
+  // Exhaust pipe
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(-46, -2, 10, 5);
+
+  // Rear sporty spoiler
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(-38, -28, 6, 12);
   ctx.beginPath();
-  ctx.roundRect(-38, -18, 76, 24, 8);
+  ctx.roundRect(-44, -31, 16, 4, 2);
   ctx.fill();
 
-  // Cabin
-  ctx.fillStyle = "#e2e8f0";
+  // Soft headlight beam
+  if (!isGhost) {
+    const beam = ctx.createLinearGradient(40, -10, 105, -10);
+    beam.addColorStop(0, "rgba(254, 240, 138, 0.35)");
+    beam.addColorStop(1, "rgba(254, 240, 138, 0)");
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(40, -14);
+    ctx.lineTo(105, -26);
+    ctx.lineTo(105, 4);
+    ctx.lineTo(40, -5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Main chassis (metallic sporty silhouette)
+  const bodyGrad = ctx.createLinearGradient(0, -24, 0, 10);
+  bodyGrad.addColorStop(0, bodyColor);
+  bodyGrad.addColorStop(1, "#0f172a");
+  ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  ctx.roundRect(-16, -34, 34, 18, 6);
+  ctx.moveTo(-40, 6);
+  ctx.lineTo(-40, -14);
+  ctx.quadraticCurveTo(-36, -22, -22, -22);
+  ctx.lineTo(18, -20);
+  ctx.quadraticCurveTo(38, -18, 42, -6);
+  ctx.lineTo(42, 6);
+  ctx.closePath();
   ctx.fill();
+
+  // Glossy racing stripe
+  ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.fillRect(-36, -15, 74, 3);
+
+  // Tinted cabin / windshield
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.moveTo(-22, -20);
+  ctx.lineTo(-10, -35);
+  ctx.lineTo(14, -35);
+  ctx.lineTo(24, -20);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glass reflection highlight
+  ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+  ctx.beginPath();
+  ctx.moveTo(-8, -32);
+  ctx.lineTo(12, -32);
+  ctx.lineTo(19, -22);
+  ctx.lineTo(-16, -22);
+  ctx.closePath();
+  ctx.fill();
+
+  // Headlight & tail light
+  ctx.fillStyle = "#fef08a";
+  ctx.beginPath();
+  ctx.roundRect(36, -12, 6, 5, 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.roundRect(-41, -13, 4, 6, 2);
+  ctx.fill();
+
+  // FreeForTalk logo on car door
+  drawFreeForTalkLogo(0, -6);
 
   // Wheels
-  drawWheel(-26, 12, 15, state.wheelRotation || 0);
-  drawWheel(26, 12, 15, state.wheelRotation || 0);
+  drawWheel(-26, 11, 15.5, state.wheelRotation || 0);
+  drawWheel(26, 11, 15.5, state.wheelRotation || 0);
 
   ctx.restore();
 
   // Name tag
   if (state.name) {
-    ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
     ctx.font = "bold 12px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(state.name, sx, sy - 46);
+    ctx.fillText(state.name, sx, sy - 48);
   }
 }
 
