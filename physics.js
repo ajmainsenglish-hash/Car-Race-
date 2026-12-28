@@ -33,11 +33,11 @@ class CarPhysics {
     const accel = 540;
     const brakeForce = 480;
 
-    // Fuel consumption
+    // Fuel consumption (balanced for longer runs)
     if (input.gas && this.fuel > 0) {
-      this.fuel = Math.max(0, this.fuel - dt * 4.2);
+      this.fuel = Math.max(0, this.fuel - dt * 1.4);
     } else {
-      this.fuel = Math.max(0, this.fuel - dt * 0.45);
+      this.fuel = Math.max(0, this.fuel - dt * 0.15);
     }
 
     // Wheel world positions
@@ -114,3 +114,4 @@ class CarPhysics {
 }
 
 window.CarPhysics = CarPhysics;
+---

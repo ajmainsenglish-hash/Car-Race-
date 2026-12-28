@@ -76,10 +76,55 @@
           <button id="respawnBtn" class="secondary-btn hidden">Restart</button>
         </div>
 
-        <p id="statusMsg" class="status-msg">Local multi-tab sync uses BroadcastChannel. Open two tabs with the same Room Code to race!</p>
+        <p id="statusMsg" class="status-msg">Free4Talk App Store ready. Connecting via BroadcastChannel with iframe host fallback.</p>
       </div>
     </div>
   </div>
+
+  <!-- Free4Talk App Store URL Parameter Bootstrap -->
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const room = (params.get("room") || "").trim().toUpperCase().slice(0, 12);
+      const name = (params.get("name") || params.get("user") || "").trim().slice(0, 16);
+      const color = (params.get("color") || "").trim();
+      const autoStart = params.get("autostart") === "1" || params.get("autoStart") === "true";
+
+      window.F4T_CONFIG = {
+        room,
+        name,
+        color,
+        autoStart,
+        isIframe: window.self !== window.top
+      };
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const roomInput = document.getElementById("roomInput");
+        const nameInput = document.getElementById("playerName");
+        const roomDisplay = document.getElementById("roomCodeDisplay");
+        const statusMsg = document.getElementById("statusMsg");
+
+        if (room && roomInput) {
+          roomInput.value = room;
+          if (roomDisplay) roomDisplay.textContent = room;
+        }
+        if (name && nameInput) {
+          nameInput.value = name;
+        }
+        if (color) {
+          const swatch = document.querySelector(`.color-swatch[data-color="${color}"]`);
+          if (swatch) swatch.click();
+        }
+        if (room && statusMsg) {
+          statusMsg.textContent = `Free4Talk room "${room}" loaded.`;
+        }
+        if (autoStart && room) {
+          const startBtn = document.getElementById("startBtn");
+          if (startBtn) startBtn.click();
+        }
+      });
+    })();
+  </script>
 
   <script src="terrain.js"></script>
   <script src="physics.js"></script>
@@ -87,3 +132,4 @@
   <script src="game.js"></script>
 </body>
 </html>
+---

@@ -48,6 +48,11 @@ let lastTime = performance.now();
 
 const input = { gas: false, brake: false };
 
+// Show network transport/fallback status
+network.onStatusChange = ({ message }) => {
+  if (statusMsg && message) statusMsg.textContent = message;
+};
+
 // Color picker
 swatches.forEach((btn) => {
   btn.addEventListener("click", () => {
