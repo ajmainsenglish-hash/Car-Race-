@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hill Climb Multiplayer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-left">
+        <div class="stat-box">
+          <span class="label">DISTANCE</span>
+          <span id="distanceVal">0 m</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">FUEL</span>
+          <div class="bar-bg"><div id="fuelBar" class="bar-fill fuel"></div></div>
+        </div>
+        <div class="stat-box">
+          <span class="label">COINS</span>
+          <span id="coinVal">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-box">
+          <span class="label">ROOM</span>
+          <span id="roomCodeDisplay">OFFLINE</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">PLAYERS</span>
+          <span id="playerCount">1</span>
+        </div>
+        <button id="menuBtn" class="icon-btn" title="Menu">☰</button>
+      </div>
+    </div>
+
+    <!-- Pedals / Mobile Controls -->
+    <div id="controls">
+      <button id="brakeBtn" class="pedal brake">BRAKE<br><small>A / ←</small></button>
+      <button id="gasBtn" class="pedal gas">GAS<br><small>D / →</small></button>
+    </div>
+
+    <!-- Lobby / Overlay Menu -->
+    <div id="overlay" class="overlay">
+      <div class="panel">
+        <h1>Hill Climb Multiplayer</h1>
+        <p class="subtitle">Race across procedural hills against friends in real time.</p>
+
+        <div class="form-group">
+          <label for="playerName">Player Name</label>
+          <input id="playerName" type="text" maxlength="16" placeholder="Racer" />
+        </div>
+
+        <div class="form-group">
+          <label for="roomInput">Room Code (optional)</label>
+          <input id="roomInput" type="text" maxlength="12" placeholder="e.g. HILLS1" />
+        </div>
+
+        <div class="color-row">
+          <span>Car Color:</span>
+          <button class="color-swatch active" data-color="#ef4444" style="background:#ef4444"></button>
+          <button class="color-swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+          <button class="color-swatch" data-color="#10b981" style="background:#10b981"></button>
+          <button class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
+          <button class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+        </div>
+
+        <div class="btn-row">
+          <button id="startBtn" class="primary-btn">Start Race</button>
+          <button id="respawnBtn" class="secondary-btn hidden">Restart</button>
+        </div>
+
+        <p id="statusMsg" class="status-msg">Local multi-tab sync uses BroadcastChannel. Open two tabs with the same Room Code to race!</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="terrain.js"></script>
+  <script src="physics.js"></script>
+  <script src="network.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
